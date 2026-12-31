@@ -1,0 +1,96 @@
+@page
+@model WebAbdance.Pages.EventoModel
+@{
+    ViewData["Title"] = "Evento";
+}
+
+<style>
+    /* Estilos Botón y Textos */
+    .neon-btn {
+        background-color: #cda052; 
+        color: #000;
+        box-shadow: 0 0 15px rgba(205, 160, 82, 0.6);
+        transition: all 0.3s ease;
+    }
+    .neon-btn:hover {
+        box-shadow: 0 0 25px rgba(205, 160, 82, 1);
+        background-color: #dfb365;
+    }
+</style>
+
+@if (Model.EventoSeleccionado != null)
+{
+    var evento = Model.EventoSeleccionado;
+    <div class="relative min-h-screen flex items-center justify-center pt-24 pb-12 overflow-hidden bg-black">
+        <!-- Fondo inmersivo desenfocado -->
+        <div class="absolute inset-0 z-0">
+            <img src="@evento.ImagenPortada" alt="Fondo" class="w-full h-full object-cover opacity-30 blur-2xl scale-110" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#270359]/80 via-black/80 to-black"></div>
+        </div>
+
+        <!-- Botón Volver -->
+        <a href="/Eventos" class="absolute top-24 left-6 md:left-12 z-50 text-white/60 hover:text-[#00ffff] flex items-center transition-all group font-bold uppercase tracking-widest text-xs md:text-sm">
+            <svg class="w-6 h-6 mr-3 transform group-hover:-translate-x-2 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18"></path></svg>
+            Eventos
+        </a>
+
+        <!-- Contenido Central -->
+        <div class="relative z-10 container mx-auto px-4 mt-12 md:mt-0 flex flex-col md:flex-row items-center md:items-stretch gap-8 md:gap-16 max-w-6xl">
+            
+            <!-- Poster -->
+            <div class="w-full max-w-sm md:w-5/12 flex-shrink-0 perspective-1000">
+                <img src="@evento.ImagenPortada" alt="@evento.Titulo" class="w-full h-auto rounded-3xl shadow-[0_0_50px_rgba(0,255,255,0.2)] border border-white/5 transform transition-transform duration-700 hover:scale-105" />
+            </div>
+
+            <!-- Información -->
+            <div class="w-full md:w-7/12 flex flex-col justify-center text-center md:text-left pt-4 md:pt-0">
+                
+                <span class="text-[#00ffff] font-black tracking-[0.2em] uppercase text-sm md:text-base mb-3 inline-block shadow-sm">
+                    @evento.FechaEvento.ToString("dd MMMM yyyy", new System.Globalization.CultureInfo("es-ES"))
+                </span>
+                
+                <h1 class="text-4xl md:text-6xl lg:text-7xl font-black text-white leading-none mb-6 uppercase drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]">
+                    @evento.Titulo
+                </h1>
+                
+                <div class="flex items-center justify-center md:justify-start gap-2 text-gray-300 font-bold uppercase tracking-wider mb-8 bg-white/5 inline-flex md:self-start px-4 py-2 rounded-full border border-white/10">
+                    <svg class="w-5 h-5 text-[#ff4500]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span>@evento.Lugar</span>
+                </div>
+
+                <p class="text-base md:text-xl text-gray-200 font-light leading-relaxed mb-10 md:max-w-2xl bg-black/40 p-6 md:p-8 rounded-2xl border-l-4 border-[#ff4500] backdrop-blur-md shadow-2xl">
+                    @evento.Descripcion
+                </p>
+                
+                @if (DateTime.Now < evento.FechaCierreVenta)
+                {
+                    <div class="mt-auto">
+                        <button class="neon-btn inline-block text-center text-sm md:text-lg font-black py-4 px-12 rounded-full uppercase tracking-widest text-black hover:scale-105 transform transition-all duration-300">
+                            Comprar Entrada
+                        </button>
+                        <p class="text-[10px] md:text-xs text-gray-400 mt-4 font-bold uppercase tracking-widest">
+                            Venta cierra el @evento.FechaCierreVenta.ToString("dd/MM/yyyy")
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <div class="mt-auto">
+                        <div class="inline-block border-2 border-red-500/50 bg-red-500/10 text-red-400 px-8 py-3 rounded-full font-black uppercase tracking-widest">
+                            Entradas Agotadas / Cerradas
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="min-h-screen flex items-center justify-center bg-black">
+        <div class="text-center">
+            <h1 class="text-4xl text-white font-bold mb-4">Evento no encontrado</h1>
+            <a href="/Eventos" class="text-[#00ffff] hover:underline">Volver a los eventos</a>
+        </div>
+    </div>
+}
