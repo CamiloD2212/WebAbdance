@@ -1,0 +1,797 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@400;700;800;900&display=swap');
+
+.profesores-hero {
+  --font-body: 'Inter', sans-serif;
+  --font-display: 'Outfit', sans-serif;
+  --color-text: #ffffff;
+  --color-text-muted: rgba(255, 255, 255, 0.7);
+  --color-accent-1: #00f5ff;
+  --color-accent-2: #ff007f;
+  --color-accent-3: #5900ff;
+
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #000;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  isolation: isolate;
+  touch-action: pan-y;
+  -webkit-font-smoothing: antialiased;
+}
+
+.profesores-hero *,
+.profesores-hero *::before,
+.profesores-hero *::after {
+  box-sizing: border-box;
+}
+
+/* Capas de escena (Fondo, Blobs WebGL, Ribbon WebGL) */
+.profesores-hero .profesores-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.profesores-hero #blobs-canvas,
+.profesores-hero .blobs-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.profesores-hero #ribbon-canvas,
+.profesores-hero .ribbon-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Barra superior flotante: enlace de regreso a /Disciplina + filtros por disciplina */
+.profesores-hero .profesores-topbar {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.5rem;
+  right: 1.5rem;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  pointer-events: none;
+}
+
+/* Desplaza la barra superior debajo del header fijo si se usa _Layout.cshtml */
+body > header ~ main .profesores-hero .profesores-topbar {
+  top: 5.75rem;
+}
+
+.profesores-hero .profesores-topbar > * {
+  pointer-events: auto;
+}
+
+.profesores-hero .profesores-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0.45rem 1rem;
+  border-radius: 9999px;
+  background: rgba(15, 0, 35, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(168, 85, 247, 0.42);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profesores-hero .profesores-back-link:hover {
+  background: rgba(89, 0, 255, 0.35);
+  border-color: rgba(255, 79, 216, 0.85);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+}
+
+.profesores-hero .profesores-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  max-width: min(46vw, 560px);
+}
+
+.profesores-hero .profesores-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0.35rem 0.9rem;
+  border-radius: 9999px;
+  background: rgba(15, 0, 35, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.86);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profesores-hero .profesores-filter-pill:hover {
+  color: #ffffff;
+  border-color: rgba(255, 79, 216, 0.7);
+  background: rgba(162, 28, 175, 0.35);
+}
+
+.profesores-hero .profesores-filter-pill.is-active,
+.profesores-hero .profesores-filter-pill[aria-current="page"],
+.profesores-hero .profesores-filter-pill[aria-pressed="true"] {
+  background: linear-gradient(to right, rgba(162, 28, 175, 0.9), rgba(192, 38, 211, 0.9));
+  border-color: rgba(240, 171, 252, 0.95);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 0 16px rgba(192, 38, 211, 0.55);
+  outline: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+/* Carousel & Flyer Layout */
+.profesores-hero .carousel-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+
+/* Arrows */
+.profesores-hero .nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  font-size: 28px;
+  cursor: pointer;
+  z-index: 3;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profesores-hero .nav-arrow[hidden] {
+  display: none;
+}
+
+.profesores-hero .nav-arrow:hover {
+  background: rgba(255, 0, 255, 0.4);
+  border-color: #ff00ff;
+  box-shadow: 0 0 20px #ff00ff;
+}
+
+.profesores-hero .nav-arrow:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.profesores-hero .left-arrow {
+  left: 30px;
+}
+
+.profesores-hero .right-arrow {
+  right: 30px;
+}
+
+/* Contador del carrusel */
+.profesores-hero .carousel-counter {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 0.3rem 0.85rem;
+  border-radius: 9999px;
+  background: rgba(15, 0, 35, 0.72);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+/* Flyer Canvas */
+.profesores-hero .flyer-layout {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  height: 85vh;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.profesores-hero .header-logo {
+  position: absolute;
+  top: 2%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.profesores-hero .header-logo .small-text {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #fff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.profesores-hero .header-logo .logo-text {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 800;
+  margin: 4px 0;
+  line-height: 1;
+  letter-spacing: 2px;
+  color: #fff;
+  border-top: 2px solid rgba(255, 255, 255, 0.7);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.7);
+  display: inline-block;
+  padding: 4px 0;
+  text-shadow: 0 4px 10px rgba(0, 0, 0, 0.8);
+}
+
+.profesores-hero .flyer-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* 2. Photo (Capa 0) */
+.profesores-hero .profe-photo-container {
+  position: absolute;
+  bottom: 7.5vh;
+  width: min(90vh, 65vw);
+  left: calc(25vw - min(45vh, 32.5vw));
+  height: 70vh;
+  padding-top: 2.5rem;
+  z-index: 0;
+  overflow: visible;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.profesores-hero .profe-photo-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 1. Aura violeta difusa por detrás, centrada sin desplazarse (evita efecto doble) */
+.profesores-hero .profe-photo-aura {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  filter:
+    grayscale(1)
+    sepia(1)
+    hue-rotate(235deg)
+    saturate(5)
+    brightness(1.15)
+    blur(20px)
+    drop-shadow(0 0 26px #a855f7)
+    drop-shadow(0 0 46px #7c3aed);
+  mix-blend-mode: screen;
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+/* 2. Persona nítida base (rostro claro, detalle suavizado sutilmente) */
+.profesores-hero .profe-photo {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: contrast(1.03) saturate(0.95);
+  -webkit-mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
+}
+
+/* 3. Copia encima con Desenfoque Radial/Zoom enmascarada de arriba hacia abajo */
+.profesores-hero .profe-photo-motion-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: contrast(1.02) saturate(0.92);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 28%,
+    rgba(0, 0, 0, 0.55) 42%,
+    rgba(0, 0, 0, 0.88) 62%,
+    rgba(0, 0, 0, 0.92) 85%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 28%,
+    rgba(0, 0, 0, 0.55) 42%,
+    rgba(0, 0, 0, 0.88) 62%,
+    rgba(0, 0, 0, 0.92) 85%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* 4. Toque tenue en modo Screen encima para que la luz del fondo muerda el contorno */
+.profesores-hero .profe-photo-rim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  -webkit-mask-image: var(--profe-mask);
+  mask-image: var(--profe-mask);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: bottom center;
+  mask-position: bottom center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  background: radial-gradient(
+    ellipse 46% 42% at 50% 34%,
+    transparent 52%,
+    rgba(168, 85, 247, 0.65) 85%,
+    rgba(96, 165, 250, 0.85) 100%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.16;
+}
+
+/* Bloque de Disciplina, Profe y Horarios (Capa 2, flotando sobre el fondo) */
+.profesores-hero .hero-info-block {
+  position: absolute;
+  left: 55vw;
+  right: 7.5rem;
+  top: 52%;
+  padding-top: 1.5rem;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  pointer-events: none;
+}
+
+/* Óvalo radial difuminado estrictamente detrás del bloque de texto */
+.profesores-hero .hero-info-halo {
+  position: absolute;
+  inset: -4.5rem -5rem;
+  z-index: -1;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(15, 0, 35, 0.88) 0%,
+    rgba(15, 0, 35, 0.55) 45%,
+    transparent 75%
+  );
+}
+
+.profesores-hero .discipline-title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  line-height: 0.95;
+}
+
+.profesores-hero .discipline-line {
+  font-size: clamp(1.875rem, 3.6vw, 3rem);
+  color: #ff4fd8;
+  filter: drop-shadow(0 0 18px rgba(255, 79, 216, 0.6));
+}
+
+.profesores-hero .discipline-line-mix {
+  color: #ffffff;
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.45));
+}
+
+.profesores-hero .profe-name-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 0.5rem;
+  background: rgba(26, 2, 58, 0.75);
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  font-size: 0.95rem;
+}
+
+.profesores-hero .profe-pill-icon {
+  width: 1rem;
+  height: 1rem;
+  color: #c084fc;
+  flex-shrink: 0;
+}
+
+.profesores-hero .profe-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.15rem;
+  margin-top: 0.65rem;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+}
+
+.profesores-hero .profe-quick-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.profesores-hero .profe-quick-icon {
+  width: 1rem;
+  height: 1rem;
+  color: #d946ef;
+  flex-shrink: 0;
+}
+
+.profesores-hero .profe-spots-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.025em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+}
+
+.profesores-hero .profe-flame-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: #c026d3;
+  filter: drop-shadow(0 0 8px rgba(192, 38, 211, 0.9));
+  flex-shrink: 0;
+}
+
+.profesores-hero .enroll-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0.7rem 1.65rem;
+  border-radius: 0.75rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  font-size: 0.95rem;
+  text-decoration: none;
+  background: linear-gradient(to right, #a21caf, #c026d3);
+  border: 1px solid rgba(240, 171, 252, 0.8);
+  box-shadow: 0 0 20px rgba(192, 38, 211, 0.65);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.profesores-hero .enroll-btn:hover {
+  filter: brightness(1.1);
+}
+
+.profesores-hero .enroll-btn:active {
+  transform: scale(0.97);
+}
+
+.profesores-hero .enroll-caption {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  color: rgba(233, 213, 255, 0.7);
+}
+
+/* Indicadores de foco accesibles para controles dentro del hero */
+.profesores-hero :is(a, button):focus-visible {
+  outline: 2px solid #00f5ff;
+  outline-offset: 3px;
+}
+
+/* Clases heredadas de flyer (compatibilidad con prueba 5) */
+.profesores-hero .neon-category {
+  position: absolute;
+  top: 15%;
+  right: 5%;
+  text-align: right;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.profesores-hero .neon-line {
+  font-size: clamp(60px, 10vw, 100px);
+  line-height: 0.9;
+  color: #ffffff;
+  text-shadow:
+    0 0 10px #ff00ff,
+    0 0 20px #ff00ff,
+    0 0 40px #ff00ff,
+    3px 3px 0px rgba(0, 0, 0, 0.8);
+}
+
+.profesores-hero .neon-line.neon-mix {
+  color: rgba(255, 255, 255, 0.95);
+  font-size: clamp(80px, 12vw, 120px);
+  margin-top: -10px;
+  text-shadow:
+    0 0 15px #ffffff,
+    0 0 30px #ff00ff,
+    4px 4px 0px rgba(0, 0, 0, 0.8);
+}
+
+.profesores-hero .banner-name {
+  position: absolute;
+  top: 55%;
+  right: -5%;
+  background: #1a0066;
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 26px;
+  padding: 12px 30px 12px 70px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+  transform: skewX(-12deg);
+  z-index: 2;
+}
+
+.profesores-hero .banner-text {
+  display: block;
+  transform: skewX(12deg);
+}
+
+.profesores-hero .info-group {
+  position: absolute;
+  bottom: 5%;
+  right: 5%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.profesores-hero .schedule-info {
+  margin-bottom: 20px;
+  text-align: right;
+  font-size: 22px;
+  color: #fff;
+  text-shadow: 2px 2px 4px #000;
+}
+
+.profesores-hero .schedule-info p {
+  margin: 8px 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.profesores-hero .social-info {
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  padding: 20px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  border-left: 3px solid #ff00ff;
+  text-align: left;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+}
+
+.profesores-hero .social-info p {
+  margin: 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profesores-hero .icon {
+  font-size: 20px;
+  filter: drop-shadow(0 0 5px #ff00ff);
+}
+
+@media (max-width: 768px) {
+  .profesores-hero .profesores-topbar {
+    top: 0.75rem;
+    left: 0.75rem;
+    right: 0.75rem;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  body > header ~ main .profesores-hero .profesores-topbar {
+    top: 5.5rem;
+  }
+
+  .profesores-hero .profesores-back-link {
+    min-height: 34px;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .profesores-hero .profesores-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    max-width: calc(100% - 7.5rem);
+    scrollbar-width: none;
+  }
+
+  .profesores-hero .profesores-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .profesores-hero .profesores-filter-pill {
+    min-height: 32px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.72rem;
+  }
+
+  .profesores-hero .nav-arrow {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+  }
+
+  .profesores-hero .left-arrow {
+    left: 12px;
+  }
+
+  .profesores-hero .right-arrow {
+    right: 12px;
+  }
+
+  .profesores-hero .profe-photo-container {
+    left: 0;
+    width: 92vw;
+    height: 46vh;
+    padding-top: 1rem;
+  }
+
+  .profesores-hero .hero-info-block {
+    top: 15vh;
+    left: 1.5rem;
+    right: 1.5rem;
+    padding-top: 0;
+    transform: none;
+    align-items: center;
+    text-align: center;
+  }
+
+  .profesores-hero .hero-info-halo {
+    inset: -2.5rem -1.5rem;
+  }
+
+  .profesores-hero .discipline-title {
+    align-items: center;
+  }
+
+  .profesores-hero .discipline-line {
+    font-size: 2.25rem;
+  }
+
+  .profesores-hero .profe-name-pill,
+  .profesores-hero .profe-quick-row,
+  .profesores-hero .profe-spots-row,
+  .profesores-hero .enroll-btn {
+    font-size: 0.875rem;
+  }
+
+  .profesores-hero .profe-quick-row {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profesores-hero .nav-arrow,
+  .profesores-hero .enroll-btn,
+  .profesores-hero .profesores-back-link,
+  .profesores-hero .profesores-filter-pill {
+    transition: none;
+  }
+
+  .profesores-hero .nav-arrow:active {
+    transform: translateY(-50%);
+  }
+
+  .profesores-hero .enroll-btn:active {
+    transform: none;
+  }
+
+  .profesores-hero .profe-photo-aura,
+  .profesores-hero .profe-photo-motion-overlay,
+  .profesores-hero .profe-photo-rim {
+    display: none;
+  }
+
+  .profesores-hero .profesores-back-link,
+  .profesores-hero .profesores-filter-pill,
+  .profesores-hero .social-info {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
