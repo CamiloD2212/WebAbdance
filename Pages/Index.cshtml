@@ -8,7 +8,7 @@
     /* Efecto de la máscara */
     .mask-container {
         position: relative;
-        width: 100vw;
+        width: 100%;
         height: 100vh; /* Altura de la ventana visible */
         overflow: hidden;
     }
@@ -42,6 +42,23 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
+        transform: translateZ(0);
+        will-change: transform;
+    }
+
+    @@keyframes scrollInvite {
+        0%, 100% {
+            transform: translateY(0);
+            opacity: 0.75;
+        }
+        50% {
+            transform: translateY(8px);
+            opacity: 1;
+        }
+    }
+
+    .scroll-arrow-anim {
+        animation: scrollInvite 1.6s ease-in-out infinite;
     }
 
     /* Imagen que aparece después de achicar la máscara */
@@ -81,14 +98,9 @@
             <!-- La capa que tiene la máscara aplicada -->
             <div class="mask-layer" id="logo-mask">
                 
-                <!-- Video de fondo (Escritorio) -->
-                <video class="video-background hidden md:block" id="video-desktop" autoplay muted loop playsinline>
-                    <source src="/Videos/Merlina43.mp4" type="video/mp4" />
-                </video>
-
-                <!-- Video de fondo (Móviles / Tablets) -->
-                <video class="video-background block md:hidden" id="video-mobile" autoplay muted loop playsinline>
-                    <source src="/Videos/Merlina916.mp4" type="video/mp4" />
+                <!-- Video de fondo en máxima calidad disponible (inicia muteado) -->
+                <video class="video-background" id="hero-video" autoplay muted loop playsinline preload="auto">
+                    <source src="/Videos/ElOtroLado.mp4" type="video/mp4" />
                 </video>
                 
             </div>
@@ -102,6 +114,43 @@
         
         <!-- IMAGEN FUERA DEL MASK CONTAINER PARA QUE PUEDA SOBRESALIR -->
         <img src="/Imagenes/principaltodos.jpeg" class="hero-image" id="hero-img" alt="Principal Todos" />
+
+        <!-- BOTÓN PARA ACTIVAR / SILENCIAR AUDIO -->
+        <button id="unmute-btn"
+                type="button"
+                aria-label="Activar sonido del video"
+                aria-pressed="false"
+                class="absolute bottom-6 right-5 md:bottom-8 md:right-8 z-40 flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-black/45 hover:bg-black/75 backdrop-blur-md border border-white/20 hover:border-ab-accent/80 text-white text-xs md:text-sm font-medium tracking-wide transition-all duration-300 shadow-lg cursor-pointer">
+            <!-- Ícono Muteado (visible al inicio) -->
+            <svg id="icon-muted" class="w-4 h-4 md:w-5 md:h-5 text-ab-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6" />
+            </svg>
+            <!-- Ícono Con Sonido (oculto al inicio) -->
+            <svg id="icon-unmuted" class="w-4 h-4 md:w-5 md:h-5 text-ab-accent hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+            </svg>
+            <span id="unmute-label" class="hidden sm:inline">Activar sonido</span>
+        </button>
+
+        <!-- INDICADOR / FLECHA PARA INVITAR A ESCROLEAR -->
+        <button id="scroll-indicator"
+                type="button"
+                aria-label="Deslizar hacia abajo"
+                class="absolute bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1.5 text-white/90 hover:text-ab-accent transition-colors cursor-pointer group focus:outline-none">
+            <span class="text-[10px] md:text-xs uppercase tracking-[0.28em] font-medium drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+                Desliza
+            </span>
+            <div class="scroll-arrow-anim flex flex-col items-center drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+                <svg class="w-6 h-6 md:w-7 md:h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+                <svg class="w-6 h-6 md:w-7 md:h-7 -mt-3.5 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+            </div>
+        </button>
     </div>
 </section>
 
@@ -238,12 +287,71 @@
         // En lugar del flash, hacemos que el video y el color del logo se desvanezcan más tarde y de golpe
         tl.to("#logo-mask", { opacity: 0, duration: 0.1, ease: "none" }, 4.9);
         tl.to("#logo-color", { opacity: 0, duration: 0.1, ease: "none" }, 4.9);
+        tl.to("#unmute-btn", { opacity: 0, pointerEvents: "none", duration: 0.2, ease: "none" }, 4.75);
+
+        // Ocultamos la invitación a scrollear apenas el usuario comienza a bajar
+        tl.to("#scroll-indicator", { opacity: 0, y: 14, pointerEvents: "none", duration: 0.6, ease: "power1.out" }, 0);
         
         // --- TIEMPO MUERTO EXTRA AL FINAL ---
         // Aumentado a 3.0 para que el usuario pueda apreciar la imagen final
         // un buen rato antes de que el footer suba.
         tl.to({}, { duration: 3.0 });
 
+        // --- CONTROL DE AUDIO DEL VIDEO (MUTEADO POR DEFECTO) Y BOTÓN DE SCROLL ---
+        const heroVideo = document.getElementById('hero-video');
+        const unmuteBtn = document.getElementById('unmute-btn');
+        const iconMuted = document.getElementById('icon-muted');
+        const iconUnmuted = document.getElementById('icon-unmuted');
+        const unmuteLabel = document.getElementById('unmute-label');
+        const scrollIndicator = document.getElementById('scroll-indicator');
+        let userWantsSound = false;
+
+        function updateAudioUI(isMuted) {
+            if (!unmuteBtn) return;
+            iconMuted.classList.toggle('hidden', !isMuted);
+            iconUnmuted.classList.toggle('hidden', isMuted);
+            unmuteLabel.textContent = isMuted ? 'Activar sonido' : 'Silenciar';
+            unmuteBtn.setAttribute('aria-pressed', String(!isMuted));
+            unmuteBtn.setAttribute('aria-label', isMuted ? 'Activar sonido del video' : 'Silenciar video');
+        }
+
+        if (heroVideo && unmuteBtn) {
+            heroVideo.muted = true;
+            updateAudioUI(true);
+
+            unmuteBtn.addEventListener('click', () => {
+                userWantsSound = !userWantsSound;
+                heroVideo.muted = !userWantsSound;
+                if (userWantsSound) {
+                    heroVideo.volume = 1.0;
+                    heroVideo.play().catch(() => {});
+                }
+                updateAudioUI(heroVideo.muted);
+            });
+
+            // Silencia automáticamente si el video desaparece al scrollear y lo restaura al volver
+            ScrollTrigger.create({
+                trigger: ".scroll-wrapper",
+                start: "top top",
+                end: "bottom bottom",
+                onUpdate: (self) => {
+                    if (!userWantsSound) return;
+                    const videoHidden = self.progress > 0.62;
+                    if (heroVideo.muted !== videoHidden) {
+                        heroVideo.muted = videoHidden;
+                    }
+                }
+            });
+        }
+
+        if (scrollIndicator) {
+            scrollIndicator.addEventListener('click', () => {
+                window.scrollTo({
+                    top: window.innerHeight * 0.9,
+                    behavior: 'smooth'
+                });
+            });
+        }
         
         // --- MARGEN EXTRA DE SCROLL ---
         // Agregamos tiempo muerto al final para que puedas seguir bajando 
